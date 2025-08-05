@@ -9,7 +9,7 @@ use std::{path::PathBuf, sync::Arc};
 use tokio::net::{unix::UCred, UnixListener};
 use tracing::info;
 
-mod method;
+pub mod method;
 
 pub mod errors;
 pub mod types;

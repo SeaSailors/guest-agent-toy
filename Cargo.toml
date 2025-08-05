@@ -11,7 +11,8 @@ members = [
 
 [workspace.dependencies]
 anyhow = "1.0"
-axum = { version = "0.8", features = ["macros"] }
+axum = { version = "0.8", features = ["macros", "json"] }
+blake3 = "1.8"
 dcap-rs = { git = "https://github.com/SeaSailors/dcap-rs", branch = "feat-quote-v5" }
 http-body-util = "0.1"
 hyper = { version = "1.0", features = ["full"] }
