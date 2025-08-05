@@ -1,0 +1,25 @@
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+resolver = "2"
+members = [
+  "./binaries/agent",
+  "./crates/attest"
+]
+
+[workspace.dependencies]
+anyhow = "1.0"
+axum = { version = "0.8", features = ["macros"] }
+dcap-rs = { git = "https://github.com/SeaSailors/dcap-rs", branch = "feat-quote-v5" }
+http-body-util = "0.1"
+hyper = { version = "1.0", features = ["full"] }
+hyper-util = { version = "0.1", features = ["full"] }
+k256 = { version = "0.13", features = ["ecdh", "schnorr", "ecdsa-core", "sha256"] }
+serde = {version = "1.0", features = ["derive"]}
+serde_json = "1.0"
+thiserror = "2"
+tokio = {version = "1", features = ["full"]}
+tracing = "0.1"
+tracing-subscriber = {version = "0.3", features = ["env-filter"]}
