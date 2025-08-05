@@ -1,5 +1,9 @@
 use anyhow::Result;
-use axum::{body::Body, extract::Request};
+use attest::types::Quote;
+use axum::{
+    body::{Body, Bytes},
+    extract::Request,
+};
 use http_body_util::BodyExt;
 use hyper::{Method, StatusCode};
 use hyper_util::rt::TokioIo;
@@ -77,10 +81,14 @@ pub async fn run_test() -> Result<()> {
     assert_eq!(resp.status(), StatusCode::OK);
 
     let body = resp.into_body().collect().await?.to_bytes();
-    let quote: AttestQuoteResponse = serde_json::from_slice(&body)?;
+    let resp: AttestQuoteResponse = serde_json::from_slice(&body)?;
 
-    let text = serde_json::to_string_pretty(&quote)?;
-    info!("Server response quote: {text}");
+    let quote = Quote::from_bytes(&resp.quote)?;
+    let rtmr3 = quote.quote_report().rtmr3();
+    info!(
+        "Server rtmr3 {:x}",
+        Bytes::copy_from_slice(rtmr3.as_slice())
+    );
 
     Ok(())
 }

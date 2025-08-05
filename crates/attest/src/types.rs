@@ -58,6 +58,10 @@ impl Quote {
         Ok(K256PkReport { pk })
     }
 
+    pub fn quote_report(&self) -> &QuoteReport {
+        &self.report
+    }
+
     fn report_data(&self) -> [u8; 64] {
         if let QuoteReport::V3(ref quote) = self.report {
             return quote.isv_enclave_report.report_data;
@@ -73,6 +77,26 @@ impl Quote {
             QuoteBody::SGXQuoteBody(report) => report.report_data,
             QuoteBody::TD10QuoteBody(report) => report.report_data,
             QuoteBody::TD15QuoteBody(report) => report.report_data,
+        }
+    }
+}
+
+impl QuoteReport {
+    pub fn rtmr3(&self) -> [u8; 48] {
+        if let QuoteReport::V3(_) = self {
+            return [0u8; 48];
+        }
+
+        let body = match self {
+            QuoteReport::V4(quote) => quote.quote_body,
+            QuoteReport::V5(quote) => quote.quote_body,
+            _ => unreachable!(),
+        };
+
+        match body {
+            QuoteBody::SGXQuoteBody(_) => [0u8; 48],
+            QuoteBody::TD10QuoteBody(report) => report.rtmr3,
+            QuoteBody::TD15QuoteBody(report) => report.rtmr3,
         }
     }
 }
