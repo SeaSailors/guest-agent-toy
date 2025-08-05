@@ -6,7 +6,10 @@ use hyper_util::rt::TokioIo;
 use tokio::net::UnixStream;
 use tracing::info;
 
-use crate::server::method::get_quote::{AttestQuotePayload, AttestQuoteResponse};
+use crate::server::method::{
+    emit_event::{EmitEventPayload, EmitEventResponse},
+    get_quote::{AttestQuotePayload, AttestQuoteResponse},
+};
 
 pub async fn run_test() -> Result<()> {
     info!(
@@ -37,6 +40,26 @@ pub async fn run_test() -> Result<()> {
     let text = String::from_utf8(body.to_vec())?;
 
     info!("Server response: {text}");
+
+    let payload = EmitEventPayload {
+        event: b"hello".to_vec(),
+    };
+
+    let req = Request::builder()
+        .method(Method::POST)
+        .uri("/emit_event")
+        .header("Content-Type", "application/json")
+        .body(Body::from(serde_json::to_vec(&payload)?))?;
+
+    info!("Calling emit event method...");
+    let resp = sender.send_request(req).await?;
+    assert_eq!(resp.status(), StatusCode::OK);
+
+    let body = resp.into_body().collect().await?.to_bytes();
+    let resp: EmitEventResponse = serde_json::from_slice(&body)?;
+
+    let text = serde_json::to_string_pretty(&resp)?;
+    info!("Server response emit event: {text}");
 
     let report_data = blake3::hash(b"hello");
     let payload = AttestQuotePayload {

@@ -18,6 +18,9 @@ pub enum AppError {
 
     #[error("attestation {0}")]
     Attestation(#[from] AttestationError),
+
+    #[error("emit event {0}")]
+    EmitEvent(String),
 }
 
 impl IntoResponse for AppError {
@@ -33,6 +36,7 @@ impl IntoResponse for AppError {
             AppError::Attestation(att_err) => {
                 (StatusCode::INTERNAL_SERVER_ERROR, att_err.to_string())
             }
+            AppError::EmitEvent(reason) => (StatusCode::INTERNAL_SERVER_ERROR, reason),
         };
 
         (status, AppJson(ErrorResponse { message })).into_response()

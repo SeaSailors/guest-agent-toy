@@ -28,6 +28,7 @@ pub async fn run() -> Result<()> {
     let app = Router::new()
         .route("/hello", get(method::hello::handler))
         .route("/get_quote", post(method::get_quote::handler))
+        .route("/emit_event", post(method::emit_event::handler))
         .into_make_service_with_connect_info::<UdsConnectionInfo>();
 
     let sock = UnixListener::bind(sock_path.clone())?;
